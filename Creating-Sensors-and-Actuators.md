@@ -1,3 +1,6 @@
+#Code samples yet to be migrated from .NET Micro Framework - but will give you an idea how things work.
+
+
 # Creating Sensors and Actuators
 
 Be sure to check out the sensors and actuators that have been implemented in the Glovebox.IO.Components project.  See the Sensors and Actuators folders, all the code is provided to help you understand how things work.
