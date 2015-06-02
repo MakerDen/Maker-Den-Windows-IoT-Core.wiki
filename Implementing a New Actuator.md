@@ -2,7 +2,7 @@
 
 The following example creates a relay switch with on/off command and control support.
 
-Your actuator class must ultimately inherit from ActuatorBase.
+Your actuator class must inherit from ActuatorBase.
 
     namespace Glovebox.IO.Components.Actuators
     {
