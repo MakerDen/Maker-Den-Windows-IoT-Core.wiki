@@ -13,41 +13,54 @@ Be sure to check out the sensors and actuators that have been implemented in the
 Your sensor class must inherit from SensorBase.  
 
 
-    using Glovebox.MicroFramework.Base;
-
-    namespace Glovebox.Netduino.Sensors {
-        public class SensorLight : SensorBase {
+    using Glovebox.IoT.Base;
+    
+    namespace Glovebox.IO.Components.Sensors
+    {
+        public class SensorLight : SensorBase
+        {
         }
     }
+
 
 
 ### Implement the Abstract Class
 
-Next right mouse click on SensorBase to Implement the Abstract Class.
+Next right mouse click on SensorLight to Implement the Abstract Class.
 
 
-    using Glovebox.MicroFramework.Base;
-
-    namespace Glovebox.Netduino.Sensors {
-        public class SensorLight : SensorBase {
-
-            protected override void Measure(double[] value) {
+    using System;
+    using Glovebox.IoT.Base;
+    
+    namespace Glovebox.IO.Components.Sensors
+    {
+        public class SensorLight : SensorBase
+        {
+            public override double Current
+            {
+                get
+                {
+                    throw new NotImplementedException();
+                }
+            }
+    
+            protected override string GeoLocation()
+            {
                 throw new NotImplementedException();
             }
-
-            protected override string GeoLocation() {
+    
+            protected override void Measure(double[] value)
+            {
                 throw new NotImplementedException();
             }
-
-            public override double Current {
-                get { throw new NotImplementedException(); }
-            }
-
-            protected override void SensorCleanup() {
+    
+            protected override void SensorCleanup()
+            {
                 throw new NotImplementedException();
             }
         }
     }
+
 
 ### Initialise the Sensor Base Constructor
 
@@ -62,119 +75,162 @@ The SensorBase base constructor requires
 5. **Name** - This is a unique name that you can use to identify a sensor from the command and control service.
 
 
-        public SensorLight(Cpu.AnalogChannel pin, int SampleRateMilliseconds, string name)
-            : base("light", "p", ValuesPerSample.One, SampleRateMilliseconds, name) {
-
-            ldrAnalogPin = new AnalogInput(pin, -1);
-
-            // Call StartMeasuring() after sensor initialisation
-            StartMeasuring();
+    using Glovebox.IO.Components.Converters;
+    using Glovebox.IO.Components.Drivers;
+    using Glovebox.IoT.Base;
+    using System;
+    using UnitsNet;
+    using UnitsNet.Units;
+    
+    namespace Glovebox.IO.Components.Sensors
+    {
+        public class SensorLight : SensorBase
+        {
+            LDR ldr;
+    
+            public SensorLightV1(ADS1015 adc, int SampleRateMilliseconds, string name)
+                : base("light", "p", ValuesPerSample.One, SampleRateMilliseconds, name)
+            {
+                ldr = new LDR(adc, ADS1015.Channel.A3, ADS1015.Gain.Volt5, ElectricPotential.From(5, ElectricPotentialUnit.Volt));
+    
+                StartMeasuring();
+            }
+    
+            public override double Current
+            {
+                get
+                {
+                    throw new NotImplementedException();
+                }
+            }
+    
+            protected override string GeoLocation()
+            {
+                throw new NotImplementedException();
+            }
+    
+            protected override void Measure(double[] value)
+            {
+                throw new NotImplementedException();
+            }
+    
+            protected override void SensorCleanup()
+            {
+                throw new NotImplementedException();
+            }
         }
+    }
+
 
 
 ### Implement the sensor logic
 
 Implement the abstract methods and properties for the Sensor class.
-
-
-    using Glovebox.MicroFramework.Base;
-    using Microsoft.SPOT.Hardware;
+    
+    using Glovebox.IO.Components.Converters;
+    using Glovebox.IO.Components.Drivers;
+    using Glovebox.IoT.Base;
     using System;
-
-    namespace Glovebox.Netduino.Sensors {
-        public class SensorLdr : SensorBase {
-
-            private AnalogInput ldrAnalogPin;
-
-            /// <summary>
-            /// Light Dependent Resistor Sensor Class
-            /// </summary>
-            /// <param name="pin">Analog Pin</param>
-            /// <param name="SampleRateMilliseconds">How often to sample the sensor on milliseconds</param>
-            /// <param name="name">Sensor target name for command and control</param>
-            public SensorLdr(Cpu.AnalogChannel pin, int SampleRateMilliseconds, string name)
-                : base("light", "p", ValuesPerSample.One, SampleRateMilliseconds, name) {
-
-                ldrAnalogPin = new AnalogInput(pin, -1);
-
-                // Call StartMeasuring() after sensor initialisation
+    using UnitsNet;
+    using UnitsNet.Units;
+    
+    namespace Glovebox.IO.Components.Sensors
+    {
+        public class SensorLight : SensorBase
+        {
+            LDR ldr;
+    
+            public SensorLight(ADS1015 adc, int SampleRateMilliseconds, string name)
+                : base("light", "p", ValuesPerSample.One, SampleRateMilliseconds, name)
+            {
+                ldr = new LDR(adc, ADS1015.Channel.A3, ADS1015.Gain.Volt5, ElectricPotential.From(5, ElectricPotentialUnit.Volt));
+    
                 StartMeasuring();
             }
-
-
-            protected override void Measure(double[] value) {
-                value[0] = (int)(ldrAnalogPin.Read() * 100);
+    
+            public override double Current
+            {
+                get
+                {
+                    return ldr.Measure();
+                }
             }
-
-            protected override string GeoLocation() {
+    
+            protected override string GeoLocation()
+            {
                 return string.Empty;
             }
-
-            public override double Current {
-                get { return (int)(ldrAnalogPin.Read() * 100); }
+    
+            protected override void Measure(double[] value)
+            {
+                value[0] = ldr.Measure();
             }
-
-            protected override void SensorCleanup() {
-                ldrAnalogPin.Dispose();
+    
+            protected override void SensorCleanup()
+            {
             }
         }
     }
 
 
+
 ### Using your newly created sensor
 
-When you reference a pin on the Netduino in your code it is important to use the **SecretLabs.NETMF.Hardware.NetduinoPlus** namespace not the Microsoft.SPOT.Hardware.Cpu.Pin which (unfortunately) is the Visual Studio default.
 
-	// program.cs
-    using Glovebox.Netduino.Sensors;
-    using SecretLabs.NETMF.Hardware.NetduinoPlus;
+	// MakerDen.cs
+    using Glovebox.IO.Components.Sensors;
+    using Glovebox.IoT;
     using System.Threading;
-
-    namespace MakerDen {
-        public class Program : MakerBaseIoT {
-
-            public static void Main() {
-
-                using (SensorLdr ldr = new SensorLdr(AnalogChannels.ANALOG_PIN_A0, 1000, "ldr01")) {
-
-                    // the event handlers are implemented in the MakerBaseIoT subclass
-                    ldr.OnBeforeMeasurement += OnBeforeMeasure;
-                    ldr.OnAfterMeasurement += OnMeasureCompleted;
-
-                    // Thread sleep the main thread forever.  
-                    // Your newly created sensor runs on its own thread and in this case wakes up 1000 milliseconds
-                    Thread.Sleep(Timeout.Infinite);
+    
+    namespace MakerDen
+    {
+        public class MakerDen : IoTServices
+        {
+            public MakerDen() : base(true) { } // if Explorer Hat installed set : base(true)
+    
+            public void Main()
+            {
+                using (SensorLight light = new SensorLight(adc, 1000, "light01"))
+                {
+                    light.OnBeforeMeasurement += OnBeforeMeasure;
+                    light.OnAfterMeasurement += OnAfterMeasurement;
+    
+                    Util.Delay(Timeout.Infinite);
                 }
-            }
+            }  //  End of Main()
         }
     }
 
 Or
 
-	// program.cs
-    using Glovebox.Netduino.Sensors;
-    using SecretLabs.NETMF.Hardware.NetduinoPlus;
-    using System.Threading;
-
-    namespace MakerDen {
-        public class Program : MakerBaseIoT {
-
-            public static void Main() {
-
-                using (SensorLdr ldr = new SensorLdr(AnalogChannels.ANALOG_PIN_A0, -1, "ldr01")) {
-
-                    while (true) {
-                        if (ldr.Current < 60) {
+	// MakerDen.cs
+    using Glovebox.IO.Components.Sensors;
+    using Glovebox.IoT;
+    
+    namespace MakerDen
+    {
+        public class MakerDen : IoTServices
+        {
+            public MakerDen() : base(true) { } // if Explorer Hat installed set : base(true)
+    
+            public void Main()
+            {
+                using (SensorLight light = new SensorLight(adc, 1000, "light01"))
+                {
+                    while (true)
+                    {
+                        if (light.Current < 60)
+                        {
                             // do something...
                         }
-                        else {
+                        else
+                        {
                             // do something...
                         }
-                        // good practice not to put your netduino in to a hard loop, so add a thread sleep
-                        Thread.Sleep(100);
+                        Util.Delay(100);
                     }
                 }
-            }
+            }  //  End of Main()
         }
     }
 
