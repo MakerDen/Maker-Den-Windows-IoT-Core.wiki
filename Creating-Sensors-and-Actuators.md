@@ -238,12 +238,12 @@ Or
 
 The following example creates a relay switch with on/off command and control support.
 
-Your actuator class must inherit from ActuatorBase.
+Your actuator class must ultimately inherit from ActuatorBase, in this example via OutputPin.
 
-    using Glovebox.MicroFramework.Base;
-
-    namespace Glovebox.Netduino.Actuators {
-        public class Relay : ActuatorBase {
+    namespace Glovebox.IO.Components.Actuators
+    {
+        public class Relay: OutputPin
+        {
         }
     }
 
@@ -251,23 +251,34 @@ Your actuator class must inherit from ActuatorBase.
 
 Next right mouse click on ActuatorBase to Implement the Abstract Class.
 
-    using Glovebox.MicroFramework.Base;
-
-    namespace Glovebox.Netduino.Actuators {
-        public class Relay : ActuatorBase {
-
-            protected override void ActuatorCleanup() {
-                throw new System.NotImplementedException();
+    using Glovebox.IoT.Base;
+    using Glovebox.IoT.Command;
+    using System;
+    
+    namespace Glovebox.IO.Components.Actuators
+    {
+        public class Relay : ActuatorBase
+        {
+            public Relay(int pinNumber, string name) 
+                : base(name, "relay")
+            {
             }
-
-            public override void Action(MicroFramework.IoT.IotAction action) {
-                throw new System.NotImplementedException();
+    
+            public override void Action(IotAction action)
+            {
+                throw new NotImplementedException();
+            }
+    
+            protected override void ActuatorCleanup()
+            {
+                throw new NotImplementedException();
             }
         }
     }
 
 
-### Implement the class constructor
+
+### Implement the class constructor and cleanup
 
 The ActuatorBase base constructor requires
 
@@ -275,129 +286,174 @@ The ActuatorBase base constructor requires
 2. **Actuator Type** - arbitrary/sensible type for the actuator.  For now not used.
 
 
-        public Relay(Cpu.Pin pin, string name)
-            : base(name, "relay") {
-            relay = new OutputPort(pin, false);
+    using Glovebox.IoT.Base;
+    using Glovebox.IoT.Command;
+    using System;
+    using Windows.Devices.Gpio;
+    
+    namespace Glovebox.IO.Components.Actuators
+    {
+        public class Relay : ActuatorBase
+        {
+            GpioController gpio = GpioController.GetDefault();
+            GpioPin pin;
+    
+            public Relay(int pinNumber, string name) 
+                : base(name, "relay")
+            {
+                pin = gpio.OpenPin((int)pinNumber, GpioSharingMode.Exclusive);
+                pin.SetDriveMode(GpioPinDriveMode.Output);
+                pin.Write(GpioPinValue.Low);
+            }
+    
+            public override void Action(IotAction action)
+            {
+                throw new NotImplementedException();
+            }
+    
+            protected override void ActuatorCleanup()
+            {
+                pin.Dispose();
+            }
         }
+    }
 
-### Implement the Actuator Cleanup
 
-        protected override void ActuatorCleanup() {
-            relay.Dispose();
-        }
 
 ### Implement Command and Control
 
 See the Lab Guide Appendix for information on sending a command via MQTT.
 
-        public override void Action(Glovebox.MicroFramework.IoT.IotAction action) {
-            switch (action.cmd) {
-                case "on":
-                    relay.Write(true);
-                    break;
-                case "off":
-                    relay.Write(false);
-                    break;
-            }
+    public override void Action(IotAction action)
+    {
+        switch (action.cmd)
+        {
+            case "on":
+                pin.Write(GpioPinValue.High);
+                break;
+            case "off":
+                pin.Write(GpioPinValue.Low);
+                break;
         }
+    }
 
 ### The Completed Relay Class
 
-    using Glovebox.MicroFramework.Base;
-    using Microsoft.SPOT.Hardware;
-
-    namespace Glovebox.Netduino.Actuators {
-        public class Relay : ActuatorBase {
-
-            private OutputPort relay;
-
-	        /// <summary>
-	        /// Create a relay control
-	        /// </summary>
-	        /// <param name="pin">From the SecretLabs.NETMF.Hardware.NetduinoPlus.Pins namespace</param>
-	        /// <param name="name">Unique identifying name for command and control</param>
-            public Relay(Cpu.Pin pin, string name)
-                : base(name, "relay") {
-                relay = new OutputPort(pin, false);
+    using Glovebox.IoT.Base;
+    using Glovebox.IoT.Command;
+    using System;
+    using Windows.Devices.Gpio;
+    
+    namespace Glovebox.IO.Components.Actuators
+    {
+        public class Relay : ActuatorBase
+        {
+            GpioController gpio = GpioController.GetDefault();
+            GpioPin pin;
+    
+            public Relay(int pinNumber, string name)
+                : base(name, "relay")
+            {
+                pin = gpio.OpenPin((int)pinNumber, GpioSharingMode.Exclusive);
+                pin.SetDriveMode(GpioPinDriveMode.Output);
+                pin.Write(GpioPinValue.Low);
             }
-
-            protected override void ActuatorCleanup() {
-                relay.Dispose();
-            }
-
-            public override void Action(Glovebox.MicroFramework.IoT.IotAction action) {
-                switch (action.cmd) {
+    
+            public override void Action(IotAction action)
+            {
+                switch (action.cmd)
+                {
                     case "on":
-                        relay.Write(true);
+                        pin.Write(GpioPinValue.High);
                         break;
                     case "off":
-                        relay.Write(false);
+                        pin.Write(GpioPinValue.Low);
                         break;
                 }
             }
+    
+            protected override void ActuatorCleanup()
+            {
+                pin.Dispose();
+            }
         }
     }
+
 
 
 ### Coder Friendly Relay Class
 
 This version adds an Actions enumeration to make it more developer friendly.
 
-    using Glovebox.MicroFramework.Base;
-    using Microsoft.SPOT.Hardware;
-
-    namespace Glovebox.Netduino.Actuators {
-        public class Relay : ActuatorBase {
-
-            public enum Actions { On, Off }
-
-            private OutputPort relay;
-
-            /// <summary>
-	        /// Create a relay control
-	        /// </summary>
-	        /// <param name="pin">From the SecretLabs.NETMF.Hardware.NetduinoPlus.Pins namespace</param>
-	        /// <param name="name">Unique identifying name for command and control</param>
-			public Relay(Cpu.Pin pin, string name)
-                : base(name, "relay") {
-                relay = new OutputPort(pin, false);
+    using Glovebox.IoT.Base;
+    using Glovebox.IoT.Command;
+    using System;
+    using Windows.Devices.Gpio;
+    
+    namespace Glovebox.IO.Components.Actuators
+    {
+        public class Relay : ActuatorBase
+        {
+            GpioController gpio = GpioController.GetDefault();
+            GpioPin pin;
+            public enum Actions
+            {
+                On, Off
             }
-
-            protected override void ActuatorCleanup() {
-                relay.Dispose();
+    
+            public Relay(int pinNumber, string name)
+                : base(name, "relay")
+            {
+                pin = gpio.OpenPin((int)pinNumber, GpioSharingMode.Exclusive);
+                pin.SetDriveMode(GpioPinDriveMode.Output);
+                pin.Write(GpioPinValue.Low);
             }
-
-            public override void Action(Glovebox.MicroFramework.IoT.IotAction action) {
-                switch (action.cmd) {
-                    case "on":
-                        TurnOn();
-                        break;
-                    case "off":
-                        TurnOff();
-                        break;
-                }
-            }
-
-            public void Action(Actions action) {
-                switch (action) {
+    
+            public void Action(Actions action)
+            {
+                switch (action)
+                {
                     case Actions.On:
-                        TurnOn();
+                        On();
                         break;
                     case Actions.Off:
-                        TurnOff();
+                        Off();
+                        break;
+                    default:
                         break;
                 }
             }
-
-            public void TurnOn() {
-                relay.Write(true);
+    
+            public override void Action(IotAction action)
+            {
+                switch (action.cmd)
+                {
+                    case "on":
+                        On();
+                        break;
+                    case "off":
+                        Off();
+                        break;
+                }
             }
-
-            public void TurnOff() {
-                relay.Write(false);
+    
+            public void On()
+            {
+                pin.Write(GpioPinValue.High);
+            }
+    
+            public void Off()
+            {
+                pin.Write(GpioPinValue.Low);
+            }
+    
+            protected override void ActuatorCleanup()
+            {
+                pin.Dispose();
             }
         }
     }
+
 
 
 ### Using your newly created actuator
@@ -406,31 +462,38 @@ This example uses the Light Dependent Resistor Sensor to determine the light lev
 
 When you reference a pin on the Netduino in your code it is important to use the **SecretLabs.NETMF.Hardware.NetduinoPlus** namespace not the Microsoft.SPOT.Hardware.Cpu.Pin which (unfortunately) is the Visual Studio default.
 
-	// program.cs    
-	using Glovebox.Netduino.Actuators;
-    using Glovebox.Netduino.Sensors;
-    using SecretLabs.NETMF.Hardware.NetduinoPlus;
+	// MakerDen.cs    
+	using Glovebox.Adafruit.Mini8x8Matrix;
+    using Glovebox.IO.Components;
+    using Glovebox.IO.Components.Actuators;
+    using Glovebox.IO.Components.Sensors;
+    using Glovebox.IoT;
     using System.Threading;
-
-    namespace MakerDen {
-        public class Program : MakerBaseIoT {
-
-            public static void Main() {
-
-                using (Sensorldr ldr = new Sensorldr(AnalogChannels.ANALOG_PIN_A0, -1, "ldr01")) 
-                using (Relay relay = new Relay(Pins.GPIO_PIN_D0, "relay01")) {
-
-                    while (true) {
-                        if (ldr.Current < 60) {
-                            relay.Action(Relay.Actions.On);
+    
+    namespace MakerDen
+    {
+        public class MakerDen : IoTServices
+        {
+            public MakerDen() : base(false) { } // if Explorer Hat installed set : base(true)
+    
+            public void Main()
+            {
+                using (SensorLight light = new SensorLight(adc, Timeout.Infinite, "light01"))
+                using (Relay relay = new Relay(18, "relay01"))
+                {
+                    while (true)
+                    {
+                        if (light.Current < 70)
+                        {
+                            relay.On();
                         }
-                        else {
-                            relay.Action(Relay.Actions.Off);
+                        else
+                        {
+                            relay.Off();
                         }
-                        // good practice not to put your netduino in to a hard loop, so add a thread sleep
-                        Thread.Sleep(100);
+                        Util.Delay(500);
                     }
                 }
-            }
+            }  // End of Main()
         }
     }
