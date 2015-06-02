@@ -4,7 +4,7 @@ The following example creates a relay switch with on/off command and control sup
 
 Your actuator class must inherit from ActuatorBase.
 
-    // relay.cs
+    // Relay.cs
     namespace Glovebox.IO.Components.Actuators
     {
         public class Relay: ActuatorBase
@@ -16,7 +16,7 @@ Your actuator class must inherit from ActuatorBase.
 
 Next right mouse click on ActuatorBase to Implement the Abstract Class.
 
-    // relay.cs    
+    // Relay.cs    
     using Glovebox.IoT.Base;
     using Glovebox.IoT.Command;
     using System;
@@ -51,7 +51,7 @@ The ActuatorBase base constructor requires
 1. **Name** - This is a unique name that you can use to identify a actuator from the command and control service.
 2. **Actuator Type** - arbitrary/sensible type for the actuator.  For now not used.
 
-    // relay.cs
+    // Relay.cs
     using Glovebox.IoT.Base;
     using Glovebox.IoT.Command;
     using System;
@@ -106,7 +106,7 @@ See the Lab Guide Appendix for information on sending a command via MQTT.
 
 ### The Completed Relay Class
 
-    // relay.cs
+    // Relay.cs
     using Glovebox.IoT.Base;
     using Glovebox.IoT.Command;
     using System;
@@ -153,7 +153,7 @@ See the Lab Guide Appendix for information on sending a command via MQTT.
 
 This version adds an Actions enumeration to make it more developer friendly.
 
-    // relay.cs
+    // Relay.cs
     using Glovebox.IoT.Base;
     using Glovebox.IoT.Command;
     using System;
