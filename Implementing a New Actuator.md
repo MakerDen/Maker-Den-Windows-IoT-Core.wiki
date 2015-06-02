@@ -51,6 +51,8 @@ The ActuatorBase base constructor requires
 1. **Name** - This is a unique name that you can use to identify a actuator from the command and control service.
 2. **Actuator Type** - arbitrary/sensible type for the actuator.  For now not used.
 
+
+
     // Relay.cs
     using Glovebox.IoT.Base;
     using Glovebox.IoT.Command;
