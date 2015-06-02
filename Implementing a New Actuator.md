@@ -24,12 +24,7 @@ Next right mouse click on ActuatorBase to Implement the Abstract Class.
     namespace Glovebox.IO.Components.Actuators
     {
         public class Relay : ActuatorBase
-        {
-            public Relay(int pinNumber, string name) 
-                : base(name, "relay")
-            {
-            }
-    
+        {    
             public override void Action(IotAction action)
             {
                 throw new NotImplementedException();
